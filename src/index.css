@@ -1,0 +1,457 @@
+@import "tailwindcss";
+
+:root {
+  --app-bg: #f6f3ee;
+  --surface: #ffffff;
+  --surface-muted: #efeae2;
+  --ink: #1e1c19;
+  --ink-muted: #6c655c;
+  --border: rgba(30, 28, 25, 0.09);
+  --accent: #2d5a4c;
+  --accent-soft: #e3eee9;
+  --accent-ink: #ffffff;
+  --amber: #c98a2e;
+  --amber-soft: #fcf1dd;
+  --reader-bg: #faf7f2;
+  --reader-ink: #221f1a;
+  --reader-muted: #6f675c;
+  --reader-chrome: rgba(250, 247, 242, 0.94);
+  --reader-border: rgba(34, 31, 26, 0.08);
+  --sheet-bg: #fdfbf8;
+  --sheet-card: #ffffff;
+  --sheet-soft: #f4efe7;
+  --sheet-ink: #1e1c19;
+  --sheet-muted: #6c655c;
+  --sheet-border: rgba(30, 28, 25, 0.08);
+  --sheet-accent: #2d5a4c;
+  --sheet-accent-soft: #e3eee9;
+  --word-active-bg: rgba(201, 138, 46, 0.30);
+  --word-active-ring: #b87718;
+  --sentence-active-bg: rgba(45, 90, 76, 0.08);
+  --highlight-amber: rgba(245, 192, 92, 0.36);
+  --highlight-sage: rgba(102, 168, 138, 0.30);
+  --highlight-sky: rgba(114, 174, 219, 0.30);
+  --highlight-rose: rgba(224, 134, 148, 0.30);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+[data-reader-theme="paper"] {
+  --reader-bg: #faf7f2;
+  --reader-ink: #221f1a;
+  --reader-muted: #6f675c;
+  --reader-chrome: rgba(250, 247, 242, 0.94);
+  --reader-border: rgba(34, 31, 26, 0.09);
+  --sheet-bg: #fdfbf8;
+  --sheet-card: #ffffff;
+  --sheet-soft: #f4efe7;
+  --sheet-ink: #1e1c19;
+  --sheet-muted: #6c655c;
+  --sheet-border: rgba(30, 28, 25, 0.08);
+  --sheet-accent: #2d5a4c;
+  --sheet-accent-soft: #e3eee9;
+  --word-active-bg: rgba(201, 138, 46, 0.30);
+  --word-active-ring: #b87718;
+  --sentence-active-bg: rgba(45, 90, 76, 0.08);
+}
+
+[data-reader-theme="sepia"] {
+  --reader-bg: #f1e6d2;
+  --reader-ink: #382c1e;
+  --reader-muted: #766147;
+  --reader-chrome: rgba(241, 230, 210, 0.94);
+  --reader-border: rgba(56, 44, 30, 0.12);
+  --sheet-bg: #f5ecdc;
+  --sheet-card: #fbf5ea;
+  --sheet-soft: #eadcc4;
+  --sheet-ink: #34281b;
+  --sheet-muted: #725d43;
+  --sheet-border: rgba(56, 44, 30, 0.12);
+  --sheet-accent: #6c4b23;
+  --sheet-accent-soft: #e8d6b8;
+  --word-active-bg: rgba(181, 110, 32, 0.28);
+  --word-active-ring: #9b5910;
+  --sentence-active-bg: rgba(120, 86, 45, 0.09);
+}
+
+[data-reader-theme="mist"] {
+  --reader-bg: #eef2f3;
+  --reader-ink: #1e272b;
+  --reader-muted: #5c6c73;
+  --reader-chrome: rgba(238, 242, 243, 0.94);
+  --reader-border: rgba(30, 39, 43, 0.10);
+  --sheet-bg: #f4f7f8;
+  --sheet-card: #ffffff;
+  --sheet-soft: #e4ecef;
+  --sheet-ink: #1a2429;
+  --sheet-muted: #55666e;
+  --sheet-border: rgba(30, 39, 43, 0.10);
+  --sheet-accent: #1f5c66;
+  --sheet-accent-soft: #dcecef;
+  --word-active-bg: rgba(45, 118, 128, 0.24);
+  --word-active-ring: #1f5c66;
+  --sentence-active-bg: rgba(45, 90, 76, 0.07);
+}
+
+[data-reader-theme="night"] {
+  --reader-bg: #17191c;
+  --reader-ink: #dfd9cf;
+  --reader-muted: #938f86;
+  --reader-chrome: rgba(23, 25, 28, 0.94);
+  --reader-border: rgba(223, 217, 207, 0.12);
+  --sheet-bg: #1c1f24;
+  --sheet-card: #272b32;
+  --sheet-soft: #31363f;
+  --sheet-ink: #f1ece3;
+  --sheet-muted: #b1aba1;
+  --sheet-border: rgba(255, 255, 255, 0.14);
+  --sheet-accent: #8dd6ba;
+  --sheet-accent-soft: rgba(70, 146, 118, 0.30);
+  --word-active-bg: rgba(230, 174, 86, 0.30);
+  --word-active-ring: #e6ae56;
+  --sentence-active-bg: rgba(145, 196, 175, 0.10);
+}
+
+[data-reader-theme="oled"] {
+  --reader-bg: #000000;
+  --reader-ink: #d8d3c9;
+  --reader-muted: #848078;
+  --reader-chrome: rgba(8, 8, 8, 0.95);
+  --reader-border: rgba(255, 255, 255, 0.12);
+  --sheet-bg: #0f1114;
+  --sheet-card: #1b1e23;
+  --sheet-soft: #262a31;
+  --sheet-ink: #f0ebe2;
+  --sheet-muted: #aba59b;
+  --sheet-border: rgba(255, 255, 255, 0.14);
+  --sheet-accent: #8dd6ba;
+  --sheet-accent-soft: rgba(70, 146, 118, 0.30);
+  --word-active-bg: rgba(230, 174, 86, 0.30);
+  --word-active-ring: #e6ae56;
+  --sentence-active-bg: rgba(145, 196, 175, 0.10);
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--app-bg);
+  color: var(--ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overscroll-behavior-y: none;
+}
+
+/* Reader font classes */
+.reader-font-literata {
+  font-family: 'Literata', Georgia, Cambria, 'Times New Roman', serif;
+}
+.reader-font-lora {
+  font-family: 'Lora', Georgia, serif;
+}
+.reader-font-inter {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.reader-font-dyslexic {
+  font-family: 'Verdana', 'Tahoma', 'Inter', sans-serif;
+  letter-spacing: 0.025em;
+  word-spacing: 0.09em;
+}
+.reader-font-system {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Georgia, serif;
+}
+
+/* EPUB / Chapter rich content styling */
+.reader-prose {
+  color: var(--reader-ink);
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.reader-prose h1,
+.reader-prose h2,
+.reader-prose h3,
+.reader-prose h4 {
+  font-weight: 700;
+  line-height: 1.28;
+  margin-top: 1.2em;
+  margin-bottom: 0.65em;
+  letter-spacing: -0.015em;
+  break-after: avoid;
+}
+
+.reader-prose h1 {
+  font-size: 1.48em;
+}
+.reader-prose h2 {
+  font-size: 1.28em;
+}
+.reader-prose h3 {
+  font-size: 1.12em;
+}
+
+.reader-prose p {
+  margin: 0 0 1.05em 0;
+  text-align: left;
+}
+
+.reader-prose blockquote {
+  margin: 1.1em 0;
+  padding: 0.25em 0 0.25em 1em;
+  border-left: 3px solid var(--word-active-ring);
+  font-style: italic;
+  color: var(--reader-muted);
+}
+
+.reader-prose img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 1.2em auto;
+  border-radius: 10px;
+}
+
+.reader-prose ul,
+.reader-prose ol {
+  padding-left: 1.4em;
+  margin: 0.6em 0 1.1em;
+}
+
+.reader-prose li {
+  margin-bottom: 0.4em;
+}
+
+.reader-prose hr {
+  border: none;
+  height: 1px;
+  background: var(--reader-border);
+  margin: 1.6em auto;
+  width: 45%;
+}
+
+.reader-prose a {
+  color: #2d5a4c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+[data-reader-theme="night"] .reader-prose a,
+[data-reader-theme="oled"] .reader-prose a {
+  color: #7cc4a9;
+}
+
+/* Interactive tappable word spans */
+.r-word {
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 0 0.5px;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.r-word:active {
+  background: var(--word-active-bg);
+}
+
+@media (hover: hover) {
+  .r-word:hover {
+    background: var(--sentence-active-bg);
+  }
+}
+
+.r-word-active {
+  background: var(--word-active-bg) !important;
+  box-shadow: 0 0 0 1.5px var(--word-active-ring);
+  border-radius: 4px;
+}
+
+.r-word-saved {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: rgba(45, 90, 76, 0.55);
+  text-underline-offset: 3px;
+}
+
+[data-reader-theme="night"] .r-word-saved,
+[data-reader-theme="oled"] .r-word-saved {
+  text-decoration-color: rgba(124, 196, 169, 0.6);
+}
+
+.r-word-hl-amber {
+  background: var(--highlight-amber);
+  border-radius: 3px;
+}
+.r-word-hl-sage {
+  background: var(--highlight-sage);
+  border-radius: 3px;
+}
+.r-word-hl-sky {
+  background: var(--highlight-sky);
+  border-radius: 3px;
+}
+.r-word-hl-rose {
+  background: var(--highlight-rose);
+  border-radius: 3px;
+}
+
+/* Soft lens underline for tricky / multi-meaning words */
+.r-word-lens {
+  text-decoration: underline;
+  text-decoration-style: solid;
+  text-decoration-color: rgba(201, 138, 46, 0.42);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  background: rgba(201, 138, 46, 0.08);
+  border-radius: 3px;
+}
+
+[data-reader-theme="night"] .r-word-lens,
+[data-reader-theme="oled"] .r-word-lens {
+  background: rgba(230, 174, 86, 0.13);
+  text-decoration-color: rgba(230, 174, 86, 0.55);
+}
+
+/* Toast pop */
+@keyframes toast-in {
+  from {
+    transform: translate(-50%, 16px);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+
+.animate-toast-in {
+  animation: toast-in 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Subtle read-aloud active paragraph */
+.r-para-speaking {
+  background: var(--sentence-active-bg);
+  border-radius: 10px;
+  box-shadow: 0 0 0 6px var(--sentence-active-bg);
+  transition: background-color 220ms ease;
+}
+
+/* Bottom sheet & drawer animations */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulse-soft {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-sheet-up {
+  animation: sheet-up 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: fade-in 180ms ease forwards;
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 230ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 1.4s ease-in-out infinite;
+}
+
+/* PDF text layer alignment */
+.pdf-text-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  line-height: 1;
+  user-select: text;
+}
+
+.pdf-text-layer span.pdf-item {
+  position: absolute;
+  white-space: pre;
+  color: transparent;
+  transform-origin: 0% 0%;
+}
+
+.pdf-text-layer .r-word {
+  color: transparent;
+}
+
+.pdf-text-layer .r-word-active {
+  color: transparent;
+  background: rgba(201, 138, 46, 0.35) !important;
+  box-shadow: 0 0 0 1.5px #b87718;
+}
+
+/* Subtle custom scrollbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Safe area helpers */
+.pb-safe {
+  padding-bottom: max(12px, var(--safe-bottom));
+}
+.pt-safe {
+  padding-top: max(10px, var(--safe-top));
+}
+.bottom-safe-nav {
+  padding-bottom: max(8px, var(--safe-bottom));
+}
+
+/* Flashcard 3D flip */
+.perspective-1000 {
+  perspective: 1000px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
