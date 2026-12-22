@@ -59,20 +59,33 @@ export function App() {
   useEffect(() => {
     let cancelled = false
     async function init() {
-      let existingBooks = await getAllBooks()
-      if (!existingBooks.length) {
+      let existingBooks: BookMeta[] = []
+      let words: SavedWord[] = []
+      try {
+        existingBooks = await getAllBooks()
+        if (!existingBooks.length) {
+          const sample = buildSampleBook()
+          try {
+            await saveBook(sample.meta, {
+              chapters: sample.chapters,
+              toc: sample.toc,
+            })
+          } catch {
+            // Storage may be restricted (e.g. private browsing / low space); continue with sample book
+          }
+          existingBooks = [sample.meta]
+        }
+        words = await getAllSavedWords()
+      } catch {
+        // Fallback so the app always opens instead of getting stuck on loading
         const sample = buildSampleBook()
-        await saveBook(sample.meta, {
-          chapters: sample.chapters,
-          toc: sample.toc,
-        })
         existingBooks = [sample.meta]
-      }
-      const words = await getAllSavedWords()
-      if (!cancelled) {
-        setBooks(existingBooks)
-        setSavedWords(words)
-        setBooted(true)
+      } finally {
+        if (!cancelled) {
+          setBooks(existingBooks)
+          setSavedWords(words)
+          setBooted(true)
+        }
       }
     }
     init()
@@ -99,7 +112,12 @@ export function App() {
     setActiveBook(updated)
     setBooks((prev) => [updated, ...prev.filter((b) => b.id !== book.id)])
     updateBookMeta(updated).catch(() => {})
-    const hls = await getBookHighlights(book.id)
+    let hls: BookHighlight[] = []
+    try {
+      hls = await getBookHighlights(book.id)
+    } catch {
+      hls = []
+    }
     setActiveHighlights(hls)
   }, [])
 

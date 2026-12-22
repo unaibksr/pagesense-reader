@@ -33,6 +33,7 @@ import {
   type PdfWordSpan,
 } from '../lib/pdfHelper'
 import { estimateReadingMinutes, recordReadingSeconds, recordWordLookup } from '../lib/readingStats'
+import { buildSampleBook } from '../lib/sampleBooks'
 import { getBookContent } from '../lib/storage'
 import { WordDefinitionSheet } from './WordDefinitionSheet'
 import { TocDrawer } from './TocDrawer'
@@ -308,7 +309,16 @@ export function ReaderView({
       setLoading(true)
       setLoadError(null)
       try {
-        const content = await getBookContent(book.id)
+        let content = null
+        try {
+          content = await getBookContent(book.id)
+        } catch {
+          content = null
+        }
+        if (!content && book.isSample) {
+          const sample = buildSampleBook()
+          content = { id: sample.meta.id, chapters: sample.chapters, toc: sample.toc }
+        }
         if (!content) {
           throw new Error('Book data could not be found in local storage.')
         }
