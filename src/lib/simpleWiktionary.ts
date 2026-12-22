@@ -53,9 +53,12 @@ const SKIP_SECTIONS = new Set([
 
 function cleanLine(raw: string): string {
   return raw
+    .replace(/\{\{[^}]*\}\}/g, '')
     .replace(/\([^)]*(?:countable|uncountable|transitive|intransitive|US|UK|AU|NZ|CA|plural|singular|informal|slang|figurative|literally|rare|archaic|dated|obsolete|usually|especially|formal|literary|Brit|Amer|grammar|computing|medicine|biology|chemistry|physics|math|music|law|sport|sports)[^)]*\)/gi, '')
+    .replace(/\(\s*\)/g, '')
     .replace(/\b(?:countable|uncountable|transitive|intransitive)\b/gi, '')
     .replace(/^\s*[-*•#:\d.]+\s*/, '')
+    .replace(/^[,;:\-–—\s]+/, '')
     .replace(/\s{2,}/g, ' ')
     .trim()
 }
@@ -110,15 +113,19 @@ function extractSynonyms(sectionText: string): string[] {
 }
 
 function looksLikeDefinition(text: string): boolean {
-  if (!text || text.length < 6) return false
-  const lower = text.toLowerCase()
-  // Skip IPA lines, hyphenation lines, plural/tense stub redirects
+  if (!text || text.length < 8) return false
+  const lower = text.toLowerCase().trim()
+  // Skip IPA lines, hyphenation lines, plural/tense stub redirects, and bare cross-references
   if (
     lower.includes('ipa (key)') ||
     lower.includes('hyphenation:') ||
     lower.startsWith('enpr:') ||
     lower.startsWith('audio ') ||
-    /^(plural|simple past|past tense|past participle|present participle|third-person|comparative|superlative) of\b/.test(lower)
+    lower.startsWith('see ') ||
+    lower.startsWith('see also') ||
+    lower.startsWith('compare ') ||
+    lower.startsWith('compare with') ||
+    /^(plural|simple past|past tense|past participle|present participle|third-person|comparative|superlative|alternative (?:spelling|form)|variant|misspelling|eye dialect|clipping|abbreviation|acronym|initialism|diminutive|contraction|inflection|gerund|dated form|obsolete form|archaic form|synonym|antonym) of\b/.test(lower)
   ) {
     return false
   }
@@ -179,11 +186,15 @@ export function parseSimpleWiktionaryExtract(title: string, extract: string): Si
       const { def, example } = splitDefAndExample(trimmed, title)
       if (!looksLikeDefinition(def)) continue
       // Avoid adding standalone example lines as definitions
+      const wLower = title.toLowerCase()
       const startsLikeExample =
-        /^(he|she|they|we|i|you|their|his|her|our|my|your)\s+[a-z]+ed\b/i.test(def) ||
-        /^"/.test(def)
+        /^(he|she|they|we|i|you|their|his|her|our|my|your|it)\s+\w+/i.test(def) ||
+        /^"/.test(def) ||
+        (def.toLowerCase().includes(wLower) &&
+          /[.!?]$/.test(def) &&
+          !/^(a|an|the|to|someone|something|one|used)\b/i.test(def))
       if (startsLikeExample && senses.length > 0 && senses[senses.length - 1].partOfSpeech === currentPos) {
-        if (!senses[senses.length - 1].example && def.length <= 160) {
+        if (!senses[senses.length - 1].example && def.length >= 10 && def.length <= 165) {
           senses[senses.length - 1].example = def
         }
         continue

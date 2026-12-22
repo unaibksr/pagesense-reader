@@ -1,14 +1,15 @@
-const CACHE_VERSION = 'pagesense-v1'
+const CACHE_VERSION = 'pagesense-v2'
+const BASE = new URL(self.registration.scope).pathname
 const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icon.svg',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/icon-maskable-192.png',
-  '/icon-maskable-512.png',
-  '/apple-touch-icon.png',
+  BASE,
+  `${BASE}index.html`,
+  `${BASE}manifest.json`,
+  `${BASE}icon.svg`,
+  `${BASE}icon-192.png`,
+  `${BASE}icon-512.png`,
+  `${BASE}icon-maskable-192.png`,
+  `${BASE}icon-maskable-512.png`,
+  `${BASE}apple-touch-icon.png`,
 ]
 
 self.addEventListener('install', (event) => {
@@ -45,17 +46,17 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response.ok) {
             const copy = response.clone()
-            caches.open(CACHE_VERSION).then((cache) => cache.put('/index.html', copy))
+            caches.open(CACHE_VERSION).then((cache) => cache.put(`${BASE}index.html`, copy))
           }
           return response
         })
-        .catch(() => caches.match('/index.html').then((cached) => cached || Response.error())),
+        .catch(() => caches.match(`${BASE}index.html`).then((cached) => cached || Response.error())),
     )
     return
   }
 
   // Cache-first for Vite content-hashed assets (JS, CSS, pdf.worker.min.mjs)
-  if (url.pathname.startsWith('/assets/')) {
+  if (url.pathname.startsWith(`${BASE}assets/`)) {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached

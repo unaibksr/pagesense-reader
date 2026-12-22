@@ -18,7 +18,15 @@ const PHRASE_RULES: Array<[RegExp, string]> = [
   [/\bto cause to become\b/gi, 'to make'],
   [/\bto cause to be\b/gi, 'to make'],
   [/\bto cause to\b/gi, 'to make'],
+  [/\bcharacterized by an absence of\b/gi, 'without'],
+  [/\bcharacterized by a lack of\b/gi, 'without'],
   [/\bcharacterized by\b/gi, 'full of'],
+  [/\bfull of no\b/gi, 'without'],
+  [/\bin the vicinity of\b/gi, 'near'],
+  [/\bvicinity of\b/gi, 'area near'],
+  [/\ban endeavor\b/gi, 'an effort'],
+  [/\ban endeavour\b/gi, 'an effort'],
+  [/\bto diminish\b/gi, 'to reduce'],
   [/\bmarked by\b/gi, 'showing'],
   [/\baccompanied by\b/gi, 'coming with'],
   [/\bassociated with\b/gi, 'connected to'],
@@ -42,7 +50,7 @@ const PHRASE_RULES: Array<[RegExp, string]> = [
   [/\bone who occupationally works\b/gi, 'someone whose job is to work'],
   [/\bwho as a job works\b/gi, 'whose job is to work'],
   [/\boccupationally\b/gi, 'as a job'],
-  [/\botherwise\b/gi, 'in other places'],
+  [/\botherwise\b/gi, 'if not'],
   [/\btransport\b/gi, 'carry'],
   [/\bvehicles\b/gi, 'cars and trucks'],
   [/\bgoods\b/gi, 'things'],
@@ -78,9 +86,47 @@ const PHRASE_RULES: Array<[RegExp, string]> = [
   [/\bthe state or quality of being\b/gi, 'being'],
   [/\bthe quality of being\b/gi, 'being'],
   [/\bthe condition of being\b/gi, 'being'],
-  [/\bthe state of being\b/gi, 'feeling or being'],
-  [/\bthe state of\b/gi, 'feeling'],
+  [/\bthe state of being\b/gi, 'being'],
   [/\bin a state of\b/gi, 'feeling'],
+  [/\blacking in\b/gi, 'without'],
+  [/\ba feeling of strong\b/gi, 'strong'],
+  [/\bhaving the quality of\b/gi, 'being'],
+  [/\bin relation to\b/gi, 'about'],
+  [/\bwith respect to\b/gi, 'about'],
+  [/\bwith reference to\b/gi, 'about'],
+  [/\bin accordance with\b/gi, 'following'],
+  [/\bin contrast to\b/gi, 'unlike'],
+  [/\bas opposed to\b/gi, 'not'],
+  [/\bin spite of\b/gi, 'even with'],
+  [/\bregardless of\b/gi, 'no matter'],
+  [/\bby virtue of\b/gi, 'because of'],
+  [/\bfor the sake of\b/gi, 'for'],
+  [/\bon behalf of\b/gi, 'for'],
+  [/\ba variety of\b/gi, 'different kinds of'],
+  [/\ba wide range of\b/gi, 'many different'],
+  [/\ba series of\b/gi, 'several'],
+  [/\ba lack of\b/gi, 'not enough'],
+  [/\ban absence of\b/gi, 'no'],
+  [/\bmake an effort to\b/gi, 'try to'],
+  [/\btake place\b/gi, 'happen'],
+  [/\bbring about\b/gi, 'cause'],
+  [/\bcarry out\b/gi, 'do'],
+  [/\bfind out\b/gi, 'learn'],
+  [/\bgive up\b/gi, 'stop trying'],
+  [/\bvery quickly\b/gi, 'fast'],
+  [/\bnot willing to\b/gi, 'not wanting to'],
+  [/\bfull of energy\b/gi, 'energetic'],
+  [/\bwithout delay\b/gi, 'right away'],
+  [/\bfrom time to time\b/gi, 'sometimes'],
+  [/\bon a regular basis\b/gi, 'regularly'],
+  [/\bin the event that\b/gi, 'if'],
+  [/\bprovided that\b/gi, 'if'],
+  [/\bas long as\b/gi, 'if'],
+  [/\bno longer\b/gi, 'not anymore'],
+  [/\bused to refer to\b/gi, 'means'],
+  [/\bused to describe\b/gi, 'describes'],
+  [/\bused when talking about\b/gi, 'used for'],
+  [/\bused to express\b/gi, 'shows'],
   [/\bin a manner that is\b/gi, 'in a way that is'],
   [/\bin a (\w+) manner\b/gi, 'in a $1 way'],
   [/\bcapable of being\b/gi, 'able to be'],
@@ -224,7 +270,7 @@ const WORD_MAP: Record<string, string> = {
   perceive: 'notice',
   perceived: 'noticed',
   discern: 'notice',
-  observe: 'watch',
+  observe: 'watch or notice',
   observed: 'watched',
   observing: 'watching',
   behold: 'see',
@@ -251,7 +297,13 @@ const WORD_MAP: Record<string, string> = {
   retrieve: 'bring back',
   fetch: 'go and get',
   reside: 'live',
+  resides: 'lives',
+  resided: 'lived',
   residing: 'living',
+  situated: 'located',
+  severity: 'seriousness',
+  enthusiasm: 'strong interest',
+  beverages: 'drinks',
   inhabit: 'live in',
   dwell: 'live',
   purchase: 'buy',
@@ -643,6 +695,264 @@ const WORD_MAP: Record<string, string> = {
   primary: 'main',
   principal: 'main',
   numerically: 'by number',
+
+  // Additional high-frequency dictionary-gloss words -> clear A1–B1 English
+  depict: 'show or describe',
+  depicts: 'shows or describes',
+  evoke: 'bring to mind',
+  convey: 'share or show',
+  imply: 'suggest',
+  exemplify: 'be a clear example of',
+  manifest: 'show clearly',
+  undergo: 'go through',
+  restrain: 'hold back',
+  induce: 'cause',
+  preclude: 'stop from happening',
+  facilitate: 'make easier',
+  impede: 'slow down',
+  hinder: 'make harder',
+  exacerbate: 'make worse',
+  mitigate: 'make less bad',
+  ameliorate: 'make better',
+  deteriorate: 'get worse',
+  fluctuate: 'go up and down',
+  persist: 'keep going',
+  prevail: 'win or be most common',
+  subside: 'become less strong',
+  resume: 'start again',
+  relinquish: 'give up',
+  sustain: 'keep going',
+  derive: 'come from',
+  extract: 'pull out',
+  allocate: 'give out for a use',
+  distribute: 'share out',
+  accumulate: 'build up slowly',
+  deplete: 'use up',
+  ensure: 'make sure',
+  enforce: 'make people follow',
+  neglect: 'not take care of',
+  exploit: 'use unfairly',
+  anticipate: 'expect',
+  acknowledge: 'accept or admit',
+  emphasize: 'point out strongly',
+  emphasise: 'point out strongly',
+  illustrate: 'show with an example',
+  distinguish: 'tell the difference between',
+  interpret: 'explain the meaning of',
+  negotiate: 'talk to reach a deal',
+  collaborate: 'work together',
+  constitute: 'make up or form',
+  verify: 'check that something is true',
+  resolve: 'solve',
+  eliminate: 'remove completely',
+  suspend: 'stop for a short time',
+  conserve: 'save and protect',
+  adapt: 'change to fit',
+  adjust: 'change slightly',
+  surpass: 'do better than',
+  exceed: 'go over',
+  decline: 'go down or say no',
+  accelerate: 'speed up',
+  decelerate: 'slow down',
+  reprimand: 'scold',
+  commend: 'praise',
+  condemn: 'say something is very wrong',
+  proclaim: 'announce publicly',
+  confess: 'admit',
+  resign: 'leave a job',
+  summon: 'call to come',
+  retreat: 'move back',
+  confront: 'face directly',
+  intrude: 'come in without being asked',
+  meddle: 'get involved where not wanted',
+  linger: 'stay longer than usual',
+  stagger: 'walk unevenly',
+  trudge: 'walk slowly and heavily',
+  sprinted: 'ran very fast',
+  glance: 'quick look',
+  stare: 'look for a long time',
+  peer: 'look closely',
+  mutter: 'speak quietly and unclearly',
+  murmur: 'speak softly',
+  shriek: 'scream loudly',
+  sob: 'cry loudly',
+  gasp: 'breathe in suddenly',
+  glimmer: 'shine softly',
+  gleam: 'shine brightly',
+  flicker: 'shine weakly and unevenly',
+  rustle: 'make a soft dry sound',
+  clatter: 'make a loud knocking sound',
+
+  // Extra B2/C1/C2 nouns -> A1–B1
+  consequence: 'result',
+  outcome: 'result',
+  component: 'part',
+  segment: 'part',
+  criterion: 'rule for judging',
+  criteria: 'rules for judging',
+  premise: 'basic idea',
+  notion: 'idea',
+  prospect: 'chance or future plan',
+  obstacle: 'something in the way',
+  constraint: 'limit',
+  incentive: 'reason to do something',
+  commodity: 'thing bought and sold',
+  revenue: 'money earned',
+  expenditure: 'money spent',
+  affliction: 'illness or pain',
+  symptom: 'sign of illness',
+  exhaustion: 'being very tired',
+  apprehension: 'worry',
+  resentment: 'bitter anger',
+  indignation: 'anger about unfairness',
+  gratitude: 'thankfulness',
+  remorse: 'deep sorry feeling',
+  comprehension: 'understanding',
+  negotiation: 'discussion to agree',
+  compromise: 'fair middle deal',
+  consensus: 'general agreement',
+  opposition: 'people against something',
+  resistance: 'fighting back',
+  rebellion: 'fighting against leaders',
+  authority: 'power or control',
+  obligation: 'duty',
+  privilege: 'special right',
+  penalty: 'punishment',
+  offense: 'wrong act',
+  offence: 'wrong act',
+  verdict: 'final decision',
+  testimony: 'spoken truth in court',
+  evidence: 'proof',
+  perimeter: 'outer edge',
+  plateau: 'high flat land',
+  cavern: 'large cave',
+  blossom: 'flower',
+  torrent: 'fast strong flow of water',
+  drought: 'long time with no rain',
+  frost: 'thin white ice',
+  fog: 'thick low cloud',
+  glare: 'very bright light',
+  proportion: 'part compared to the whole',
+  specimen: 'example or sample',
+  artifact: 'old handmade object',
+  artefact: 'old handmade object',
+  ancestor: 'family member from long ago',
+  descendant: 'later family member',
+  trait: 'personal quality',
+  attribute: 'quality',
+  tendency: 'habit or likely behavior',
+  phenomenon: 'something unusual that happens',
+  circumstance: 'situation',
+  dilemma: 'hard choice',
+  predicament: 'difficult situation',
+  quarrel: 'angry argument',
+  ambition: 'strong goal',
+  reputation: 'what people think of someone',
+  heritage: 'family or cultural history',
+  tradition: 'old custom',
+
+  // Extra B2/C1/C2 adjectives -> A1–B1
+  negligible: 'too small to matter',
+  substantial: 'large and important',
+  prominent: 'well-known or easy to see',
+  conspicuous: 'very easy to notice',
+  subtle: 'small and not obvious',
+  bleak: 'cold, empty, and hopeless',
+  dreary: 'dull and depressing',
+  skeptical: 'not sure something is true',
+  sceptical: 'not sure something is true',
+  vigilant: 'watching carefully',
+  resilient: 'able to bounce back',
+  vulnerable: 'easy to hurt',
+  durable: 'strong and lasting a long time',
+  plausible: 'believable',
+  arbitrary: 'chosen without a clear reason',
+  deliberate: 'done on purpose',
+  spontaneous: 'done suddenly without planning',
+  inherent: 'built-in and natural',
+  explicit: 'clearly stated',
+  implicit: 'suggested but not directly said',
+  tangible: 'real and touchable',
+  feasible: 'possible to do',
+  viable: 'able to work',
+  deceptive: 'tricky or misleading',
+  erroneous: 'wrong',
+  accurate: 'correct',
+  precise: 'exact',
+  concise: 'short and clear',
+  coherent: 'clear and logical',
+  eloquent: 'well-spoken',
+  extraordinary: 'amazing and rare',
+  conventional: 'traditional and normal',
+  innovative: 'new and creative',
+  versatile: 'useful in many ways',
+  obsolete: 'no longer used',
+  preliminary: 'first or early',
+  subsequent: 'coming after',
+  concurrent: 'happening at the same time',
+  mandatory: 'required by rule',
+  optional: 'not required',
+  mutual: 'shared by both sides',
+  ineffective: 'not working well',
+  productive: 'getting a lot done',
+  fertile: 'good for growing plants',
+  barren: 'empty and unable to grow things',
+  steep: 'rising sharply',
+  shallow: 'not deep',
+  hollow: 'empty inside',
+  dense: 'thick and packed tightly',
+  cozy: 'warm and comfortable',
+  cosy: 'warm and comfortable',
+  gruesome: 'horrible and shocking',
+  ghastly: 'very bad or scary',
+  magnificent: 'very grand and beautiful',
+  splendid: 'very good or beautiful',
+  exquisite: 'very beautiful and delicate',
+  wretched: 'very unhappy or bad',
+  pitiful: 'making you feel sad for someone',
+  furious: 'very angry',
+  livid: 'extremely angry',
+  terrified: 'very scared',
+  petrified: 'extremely scared',
+  stunned: 'very surprised',
+  bewildered: 'very confused',
+  perplexed: 'confused',
+  fascinated: 'very interested',
+  thrilled: 'very excited',
+  miserable: 'very sad',
+  content: 'calm and happy',
+  proud: 'pleased with yourself',
+  jealous: 'wanting what someone else has',
+  envious: 'wanting what someone else has',
+  stubborn: 'not willing to change your mind',
+  generous: 'happy to give and share',
+  selfish: 'caring only about yourself',
+  humble: 'not proud or boastful',
+  arrogant: 'thinking you are better than others',
+  polite: 'kind and respectful',
+  rude: 'not polite',
+  honest: 'telling the truth',
+  deceitful: 'dishonest',
+  loyal: 'always supporting a friend',
+  reliable: 'someone you can trust',
+  clumsy: 'often dropping or hitting things',
+  graceful: 'moving smoothly',
+  awkward: 'uncomfortable or clumsy',
+  urgent: 'needing action right away',
+  critical: 'very important or judging faults',
+  significant: 'important or noticeable',
+  gradual: 'happening slowly',
+  abrupt: 'sudden',
+  sudden: 'happening quickly without warning',
+  frequent: 'happening often',
+  occasional: 'happening sometimes',
+  rare: 'not common',
+  widespread: 'happening in many places',
+  distinct: 'clearly different',
+  similar: 'almost the same',
+  complex: 'not simple',
+  complicated: 'hard to understand',
+  straightforward: 'simple and clear',
 }
 
 // Words that should NOT be surfaced as "easy similar words" to A1–B2 learners
@@ -661,15 +971,30 @@ const HARD_SYNONYM_BLOCKLIST = new Set([
   'perspicacious', 'sagacious', 'peculiar', 'eccentric', 'mundane', 'prosaic', 'trivial',
   'crucial', 'indispensable', 'ambiguous', 'equivocal', 'enigmatic', 'opaque', 'pellucid',
   'limpid', 'arid', 'parched', 'frigid', 'sweltering', 'obsolete', 'archaic', 'antiquated',
+  'ubiquitous', 'cacophony', 'epiphany', 'dichotomy', 'paradigm', 'plethora', 'myriad',
+  'juxtapose', 'ameliorate', 'exacerbate', 'obfuscate', 'elucidate', 'corroborate',
+  'acquiesce', 'recalcitrant', 'sanguine', 'phlegmatic', 'sycophant', 'zealous',
+  'voracious', 'gregarious', 'loathsome', 'despicable', 'heinous', 'egregious',
+  'salient', 'cogent', 'lucid', 'trenchant', 'esoteric', 'arcane', 'recondite',
+  'nebulous', 'inchoate', 'incipient', 'nascent', 'moribund', 'superfluous', 'redundant',
+  'impervious', 'impregnable', 'inexorable', 'immutable', 'capricious', 'mercurial',
+  'tenacious', 'assiduous', 'sedulous', 'perfunctory', 'cursory', 'desultory',
+  'supercilious', 'haughty', 'imperious', 'obsequious', 'deferential', 'bellicose',
+  'pugnacious', 'querulous', 'irascible', 'choleric', 'magniloquent', 'grandiose',
+  'ostentatious', 'pretentious', 'parsimonious', 'penurious', 'munificent', 'profligate',
+  'licentious', 'austere', 'ascetic', 'hedonistic', 'prosaic', 'pedantic', 'didactic',
+  'dogmatic', 'intransigent', 'obdurate', 'intractable', 'reprehensible', 'ignominious',
+  'venerable', 'august', 'eminent', 'illustrious', 'nefarious', 'pernicious', 'deleterious',
+  'salubrious', 'salutary', 'propitious', 'auspicious', 'ominous', 'portentous',
 ])
 
 // Common A1–B2 defining vocabulary check (used to flag overly difficult words)
 const HARD_SUFFIX_REGEX = /(?:ological|ification|ization|isation|istically|eousness|iousness|ability|ibility|mentally|tiously|ciously|ationally)$/i
 
 const WORD_CHAR_LIMIT: Record<CefrLevel, number> = {
-  A1: 80,
-  A2: 112,
-  B1: 155,
+  A1: 82,
+  A2: 115,
+  B1: 160,
   B2: 220,
   C1: 290,
   C2: 400,
@@ -678,8 +1003,8 @@ const WORD_CHAR_LIMIT: Record<CefrLevel, number> = {
 const MAX_WORDS_BY_LEVEL: Record<CefrLevel, number> = {
   A1: 14,
   A2: 20,
-  B1: 28,
-  B2: 40,
+  B1: 26,
+  B2: 38,
   C1: 55,
   C2: 80,
 }
@@ -733,15 +1058,27 @@ function trimToLevel(text: string, targetLevel: CefrLevel): string {
     if (first.length >= 14) out = first
   }
 
-  // Word-count cap
+  // Word-count cap — prefer cutting cleanly at a natural clause boundary
   const words = out.split(/\s+/)
   const maxWords = MAX_WORDS_BY_LEVEL[targetLevel]
   if (words.length > maxWords) {
-    let shortened = words.slice(0, maxWords).join(' ')
-    // Avoid trailing dangling prepositions/articles/modifiers
-    shortened = shortened.replace(/\s+(a|an|the|of|to|in|on|at|for|with|and|or|by|that|which|who|is|are|set)$/i, '')
-    shortened = shortened.replace(/\s+(a|an|the|of|to|in|on|at|for|with|and|or|by)$/i, '')
-    out = `${shortened.replace(/[,;:\s]+$/, '')}.`
+    // Try natural clause break before slicing mid-phrase
+    const clauseBreak = out.match(/^(.{24,}?)(?:[,;—–:]|\s+(?:which|especially|such as|often used)\b)/i)
+    if (clauseBreak && clauseBreak[1].split(/\s+/).length >= 5 && clauseBreak[1].split(/\s+/).length <= maxWords) {
+      out = `${clauseBreak[1].replace(/[,;:\s]+$/, '')}.`
+    } else {
+      let shortened = words.slice(0, maxWords).join(' ')
+      // Avoid trailing dangling prepositions/articles/modifiers/connectors
+      let prev = ''
+      while (shortened !== prev) {
+        prev = shortened
+        shortened = shortened.replace(
+          /\s+(a|an|the|of|to|in|on|at|for|with|and|or|but|by|from|into|as|that|which|who|whose|when|where|while|if|is|are|was|were|be|very|quite|more|most|set|not)$/i,
+          '',
+        )
+      }
+      out = `${shortened.replace(/[,;:\s]+$/, '')}.`
+    }
   }
 
   // Final cleanup of double spaces / capitalization / ending period
@@ -787,6 +1124,8 @@ export function simplifySynonyms(list: string[], excludeWord = ''): string[] {
     const clean = item.trim().toLowerCase()
     if (!clean || clean === exclude) continue
     const replaced = WORD_MAP[clean] ?? clean
+    // Keep synonym chips clean: never turn a blocked word into a multi-word gloss phrase
+    if (replaced !== clean && replaced.split(/\s+/).length > 1) continue
     if (!isSimpleSynonym(replaced)) continue
     if (seen.has(replaced) || replaced === exclude) continue
     seen.add(replaced)
@@ -875,9 +1214,29 @@ export function toEasyEnglish(
 export function isUnhelpfulDefinition(definition: string, targetWord: string): boolean {
   const def = definition.toLowerCase().trim()
   const w = targetWord.toLowerCase().trim()
-  if (def.length < 8) return true
-  // e.g. "A shallow part of an otherwise deep body of water."
-  if (w.length >= 4 && new RegExp(`^a(n)?\\s+${w}\\s+`, 'i').test(def)) return true
+  if (def.length < 10) return true
+  const wordCount = def.split(/\s+/).length
+  if (wordCount <= 1) return true
+  // Skip bare cross-references and morphological redirects
+  if (
+    /^(see |see also|compare |synonym of|antonym of|alternative (?:spelling|form) of|another (?:word|name|term) for|variant of|misspelling of|abbreviation of|acronym of|clipping of|contraction of|diminutive of|plural of|past tense of|past participle of|present participle of|inflection of|third-person)/.test(
+      def,
+    )
+  ) {
+    return true
+  }
+  // e.g. "A shallow part of an otherwise deep body of water." or circular "To <word> something"
+  if (w.length >= 4 && new RegExp(`^(?:a|an|the|to)\\s+${w}(?:\\s|$|\\.)`, 'i').test(def)) return true
   if (def === `a ${w}.` || def === `to ${w}.`) return true
+  // Reject glosses that only say "in a <word-root> way" or "relating to <word-root>"
+  if (w.length >= 5) {
+    const stem = w.slice(0, Math.max(4, w.length - 3))
+    if (
+      wordCount <= 6 &&
+      new RegExp(`^(?:relating to|pertaining to|about|like|full of|in a|the quality of being)\\b.*\\b${stem}`, 'i').test(def)
+    ) {
+      return true
+    }
+  }
   return false
 }

@@ -11,7 +11,12 @@ import {
   type OfflineEntry,
   type OfflineSense,
 } from './offlineLexicon'
-import { isUnhelpfulDefinition, simplifySynonyms, toEasyEnglish } from './plainEnglish'
+import {
+  isUnhelpfulDefinition,
+  looksHardToRead,
+  simplifySynonyms,
+  toEasyEnglish,
+} from './plainEnglish'
 import { fetchSimpleWiktionary } from './simpleWiktionary'
 import { getCachedDefinition, putCachedDefinition } from './storage'
 
@@ -203,7 +208,7 @@ function buildOfflineResult(
   const chosenMeaning =
     targetLevel === 'A1' && winner.simpleA1
       ? winner.simpleA1
-      : targetLevel === 'A1' || targetLevel === 'A2'
+      : targetLevel === 'A1' || targetLevel === 'A2' || targetLevel === 'B1'
         ? toEasyEnglish(winner.meaning, targetLevel, winner.pos)
         : winner.meaning
 
@@ -493,12 +498,129 @@ async function lookupViaFreeApi(req: WordContextRequest): Promise<WordDefinition
   }
 }
 
+function findMatchingCue(sentence: string, definition: string, targetWord: string): string | undefined {
+  const targetStem = lightStem(targetWord.toLowerCase())
+  const ctxWords = (sentence.toLowerCase().match(/[a-z]{3,}/g) ?? []).filter(
+    (w) => !STOP_WORDS.has(w) && lightStem(w) !== targetStem,
+  )
+  const defStems = new Set(tokenize(definition).map(lightStem))
+  for (const w of ctxWords) {
+    if (defStems.has(lightStem(w))) return w
+  }
+  return undefined
+}
+
+async function lookupViaMergedFreeSources(
+  req: WordContextRequest,
+): Promise<WordDefinitionResult | null> {
+  // Fetch Simple English Wiktionary (written in easy A1–B1 English) and Free Dictionary API
+  // in parallel so we always get the clearest meaning PLUS phonetic, synonyms, and real example.
+  const [simpleRes, freeRes] = await Promise.allSettled([
+    lookupViaSimpleWiktionary(req),
+    lookupViaFreeApi(req),
+  ])
+
+  const simple = simpleRes.status === 'fulfilled' ? simpleRes.value : null
+  const free = freeRes.status === 'fulfilled' ? freeRes.value : null
+
+  if (!simple && !free) return null
+  if (simple && !free) return simple
+  if (free && !simple) return free
+
+  // Both succeeded — pick the clearest, easiest, most helpful primary meaning for A1–B1
+  const s = simple!
+  const f = free!
+  const isLearnerLevel =
+    req.targetLevel === 'A1' || req.targetLevel === 'A2' || req.targetLevel === 'B1'
+
+  const qualityScore = (res: WordDefinitionResult, isSimpleWiki: boolean): number => {
+    let q = isSimpleWiki ? 2.5 : 1.0
+    const text = res.meaning.trim()
+    const wc = text.split(/\s+/).length
+    // Ideal clear learner meaning length: 4–24 words
+    if (wc >= 4 && wc <= 24) q += 2.0
+    else if (wc < 3) q -= 3.0
+    else if (wc > 30) q -= 1.0
+    if (isUnhelpfulDefinition(text, res.lemma || req.cleanWord)) q -= 8.0
+    if (isLearnerLevel && looksHardToRead(text)) q -= 3.2
+    const hasRealExample =
+      Boolean(res.exampleInContext) &&
+      !res.exampleInContext.toLowerCase().startsWith('in this sentence,')
+    if (hasRealExample) q += 1.4
+    if (findMatchingCue(req.sentence, text, req.cleanWord)) q += 2.5
+    if (res.partOfSpeech === f.partOfSpeech && res.partOfSpeech === s.partOfSpeech) q += 0.5
+    return q
+  }
+
+  const primary = qualityScore(s, true) >= qualityScore(f, false) ? s : f
+  const secondary = primary === s ? f : s
+
+  // Enrich with phonetic, simple synonyms, and real example from whichever source has the best
+  const mergedPhonetic = primary.phonetic || secondary.phonetic
+  let mergedSynonyms = simplifySynonyms(
+    [...primary.simpleSynonyms, ...secondary.simpleSynonyms],
+    primary.lemma || req.cleanWord,
+  )
+  if (mergedSynonyms.length === 0) {
+    const dm = await fetchDatamuseSynonyms(primary.lemma || req.cleanWord)
+    mergedSynonyms = simplifySynonyms(dm, primary.lemma || req.cleanWord)
+  }
+
+  const isPlaceholderExample = (ex?: string) =>
+    !ex || ex.toLowerCase().startsWith('in this sentence,') || ex.length < 10
+
+  const bestExample = !isPlaceholderExample(primary.exampleInContext)
+    ? primary.exampleInContext
+    : !isPlaceholderExample(secondary.exampleInContext)
+      ? secondary.exampleInContext
+      : `In this sentence, "${req.word}" means: ${primary.meaning.toLowerCase()}`
+
+  // Combine distinct alternate meanings from both sources (all simplified)
+  const seenDefs = new Set<string>([primary.meaning.toLowerCase()])
+  const mergedOthers: SenseItem[] = []
+  const candidates: SenseItem[] = [
+    ...primary.otherMeanings,
+    {
+      partOfSpeech: secondary.partOfSpeech,
+      definition: secondary.originalDefinition || secondary.meaning,
+      simpleDefinition: secondary.meaning,
+      example: isPlaceholderExample(secondary.exampleInContext) ? undefined : secondary.exampleInContext,
+      synonyms: secondary.simpleSynonyms,
+      cefrLevel: secondary.cefrLevel,
+    },
+    ...secondary.otherMeanings,
+  ]
+  for (const item of candidates) {
+    const key = item.simpleDefinition.toLowerCase().trim()
+    if (!key || seenDefs.has(key)) continue
+    if (isUnhelpfulDefinition(item.simpleDefinition, primary.lemma || req.cleanWord)) continue
+    seenDefs.add(key)
+    mergedOthers.push(item)
+    if (mergedOthers.length >= 4) break
+  }
+
+  const cue = findMatchingCue(req.sentence, primary.meaning, req.cleanWord)
+  const whyHere = cue
+    ? `Matched as a ${primary.partOfSpeech} here (clue: "${cue}" in your sentence), explained in simple ${req.targetLevel} English.`
+    : `Clear ${req.targetLevel} ${primary.partOfSpeech} meaning written in easy, everyday English.`
+
+  return {
+    ...primary,
+    phonetic: mergedPhonetic,
+    simpleSynonyms: mergedSynonyms,
+    exampleInContext: bestExample,
+    whyHere,
+    otherMeanings: mergedOthers,
+    sourceLabel: primary === s ? 'Simple English' : 'Context Match',
+  }
+}
+
 // --- Optional AI Provider Integration (user-supplied API key stored locally) ---
 function buildAIPrompt(req: WordContextRequest): string {
   const levelGuide: Record<CefrLevel, string> = {
-    A1: 'Use ONLY very basic A1 beginner words (like the 1000 most common English words). Max 12 words in the meaning. Zero idioms or hard words.',
+    A1: 'Use ONLY very basic A1 beginner words (the 1000 most common English words). Max 12 words in the meaning. Zero idioms or hard words.',
     A2: 'Use ONLY simple everyday A2 words (Oxford 3000 A1–A2). Max 16 words in the meaning. Short, natural, friendly wording.',
-    B1: 'Use clear, plain B1 English (Longman 2000 / Oxford 3000). Never use C1/C2 or dictionary jargon words.',
+    B1: 'Use clear, easy-to-understand B1 English (Oxford 3000 / Longman Defining Vocabulary). Standard learner-dictionary style: short sentences, everyday words, zero academic/C1/C2 jargon.',
     B2: 'Use clear, natural B2 English that explains the exact nuance without academic or obscure words.',
     C1: 'Use fluent, nuanced C1 English covering subtle tone, register, or figurative connotation used in this sentence.',
     C2: 'Use precise, sophisticated C2 native-level English capturing fine literary nuance, register, and exact semantic shade.',
@@ -506,7 +628,7 @@ function buildAIPrompt(req: WordContextRequest): string {
   const extraRule =
     req.targetLevel === 'C1' || req.targetLevel === 'C2'
       ? 'Capture exact contextual nuance, tone, and register clearly for an advanced reader.'
-      : `IMPORTANT: Explain the meaning using EASY, everyday words that a ${req.targetLevel} learner already knows. Do NOT repeat the target word in the meaning. Do NOT use hard words like "pertaining", "characterized", "utilize", "commence", "receptacle", "diminish", or "exhibiting".`
+      : `IMPORTANT: Write like a great learner's dictionary (Oxford/Longman). Explain the meaning using EASY, everyday words that a ${req.targetLevel} learner already knows. Give a direct, concrete meaning — do NOT repeat the target word or its root in the meaning. Never use hard words like "pertaining", "characterized", "utilize", "commence", "receptacle", "diminish", "exhibiting", or "subsequent".`
   return `You are a friendly English reading teacher helping a learner understand a word EXACTLY as it is used in a book sentence.
 
 Target vocabulary level for your explanation: ${req.targetLevel} — ${levelGuide[req.targetLevel]}
@@ -696,7 +818,7 @@ export async function lookupWordInContext(req: WordContextRequest): Promise<Word
     req.dictionaryMode === 'ai' || (req.dictionaryMode === 'smart' && req.aiConfig.apiKey.trim())
       ? `ai:${req.aiConfig.provider}`
       : req.dictionaryMode
-  const cacheKey = `v4|${cleanWord}|${sentenceHash}|${req.targetLevel}|${modeTag}`
+  const cacheKey = `v5|${cleanWord}|${sentenceHash}|${req.targetLevel}|${modeTag}`
 
   const cached = await getCachedDefinition(cacheKey)
   if (cached) return cached
@@ -729,8 +851,8 @@ export async function lookupWordInContext(req: WordContextRequest): Promise<Word
   }
 
   // 3. In smart mode (or AI fallback), prioritize strong offline curated match,
-  //    then Simple English Wiktionary (human-written A1–B2 Basic English!),
-  //    then Free Dictionary API with our plain-English simplifier.
+  //    then merge Simple English Wiktionary (easy A1–B1 Basic English) + Free Dictionary API
+  //    so we always pick the clearest meaning and enrich it with IPA, synonyms, and a real example.
   if (!result && offlineEntry) {
     const offlineGuess = buildOfflineResult(req.word, offlineEntry, req.sentence, req.targetLevel)
     if (offlineGuess.sourceLabel === 'Context Match' || offlineEntry.senses.length === 1) {
@@ -739,7 +861,7 @@ export async function lookupWordInContext(req: WordContextRequest): Promise<Word
   }
 
   if (!result && req.dictionaryMode !== 'offline' && !wantsAdvanced) {
-    result = await lookupViaSimpleWiktionary({ ...req, cleanWord })
+    result = await lookupViaMergedFreeSources({ ...req, cleanWord })
   }
 
   if (!result && req.dictionaryMode !== 'offline') {

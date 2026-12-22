@@ -1,10 +1,10 @@
 {
-  "id": "/",
+  "id": "/pagesense-reader/",
   "name": "PageSense Reader",
   "short_name": "PageSense",
-  "description": "Mobile-first EPUB and PDF reader with context-aware word definitions.",
-  "start_url": "/",
-  "scope": "/",
+  "description": "Mobile-first EPUB and PDF reader with easy A1–B1 context-aware word definitions.",
+  "start_url": "/pagesense-reader/",
+  "scope": "/pagesense-reader/",
   "display": "standalone",
   "background_color": "#F6F3EE",
   "theme_color": "#2D5A4C",
@@ -12,25 +12,25 @@
   "categories": ["books", "education", "utilities"],
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/pagesense-reader/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/pagesense-reader/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-maskable-192.png",
+      "src": "/pagesense-reader/icon-maskable-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/icon-maskable-512.png",
+      "src": "/pagesense-reader/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

@@ -86,7 +86,7 @@ export interface WordDefinitionResult {
   phonetic?: string
   partOfSpeech: string
   cefrLevel: CefrLevel
-  meaning: string // Easy-to-understand contextual meaning (A1–B2)
+  meaning: string // Easy-to-understand contextual meaning (default B1, A1–B1 plain English)
   originalDefinition?: string // Raw dictionary gloss if different
   simpleSynonyms: string[]
   exampleInContext: string // Fresh easy example matching this sense
@@ -152,7 +152,7 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   lineHeight: 1.72,
   marginX: 20,
   readingMode: 'scroll',
-  targetCefr: 'A2',
+  targetCefr: 'B1',
   dictionaryMode: 'smart',
   showTapHint: true,
   highlightActiveSentence: true,

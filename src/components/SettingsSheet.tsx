@@ -41,7 +41,7 @@ const FONTS: Array<{ id: ReaderFont; label: string; sample: string }> = [
 const LEVELS: Array<{ id: CefrLevel; label: string; note: string }> = [
   { id: 'A1', label: 'A1', note: 'Very easy' },
   { id: 'A2', label: 'A2', note: 'Simple' },
-  { id: 'B1', label: 'B1', note: 'Clear' },
+  { id: 'B1', label: 'B1', note: 'Clear · Default' },
   { id: 'B2', label: 'B2', note: 'Detailed' },
   { id: 'C1', label: 'C1', note: 'Advanced' },
   { id: 'C2', label: 'C2', note: 'Mastery' },
@@ -366,7 +366,7 @@ export function SettingsPage({ settings, savedWords, onChange, onBack }: Setting
     {
       id: 'smart',
       title: 'Smart Free + Context',
-      desc: 'Simple English for A1–B2 and full nuanced definitions for C1–C2 (uses AI if a key is added).',
+      desc: 'Easy A1–B1 plain English combining Simple Wiktionary & Dictionary API (uses AI if a key is added).',
       icon: Cpu,
     },
     {
