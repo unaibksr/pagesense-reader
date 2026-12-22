@@ -1,18 +1,39 @@
 {
+  "id": "/",
   "name": "PageSense Reader",
   "short_name": "PageSense",
-  "description": "Mobile-first EPUB and PDF reader with context-aware A1–B2 word definitions.",
+  "description": "Mobile-first EPUB and PDF reader with context-aware word definitions.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#F6F3EE",
   "theme_color": "#2D5A4C",
   "orientation": "portrait",
+  "categories": ["books", "education", "utilities"],
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%232D5A4C'/%3E%3Cpath d='M52 52c24 0 36 9 44 18 8-9 20-18 44-18v80c-24 0-36 9-44 18-8-9-20-18-44-18V52z' fill='none' stroke='%23FAF7F2' stroke-width='10' stroke-linejoin='round'/%3E%3Cline x1='96' y1='70' x2='96' y2='150' stroke='%23FAF7F2' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E",
+      "src": "/icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
