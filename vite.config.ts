@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  base: '/pagesense-reader/',
+  base: process.env.GITHUB_ACTIONS ? '/pagesense-reader/' : '/',
   plugins: [react(), tailwindcss()],
   optimizeDeps: {
     exclude: ['pdfjs-dist'],

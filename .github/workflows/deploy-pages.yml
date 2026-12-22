@@ -33,6 +33,20 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Rewrite manifest for GitHub Pages subpath
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = "dist/manifest.json";
+            const m = JSON.parse(fs.readFileSync(p, "utf8"));
+            const base = "/pagesense-reader/";
+            m.id = base;
+            m.start_url = base;
+            m.scope = base;
+            m.icons = m.icons.map(i => ({ ...i, src: base + i.src.replace(/^\/+/, "") }));
+            fs.writeFileSync(p, JSON.stringify(m, null, 2) + "\n");
+          '
+
       - name: Add SPA 404 fallback
         run: cp dist/index.html dist/404.html
 
