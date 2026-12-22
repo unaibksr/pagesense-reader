@@ -818,7 +818,7 @@ export async function lookupWordInContext(req: WordContextRequest): Promise<Word
     req.dictionaryMode === 'ai' || (req.dictionaryMode === 'smart' && req.aiConfig.apiKey.trim())
       ? `ai:${req.aiConfig.provider}`
       : req.dictionaryMode
-  const cacheKey = `v5|${cleanWord}|${sentenceHash}|${req.targetLevel}|${modeTag}`
+  const cacheKey = `v6|${cleanWord}|${sentenceHash}|${req.targetLevel}|${modeTag}`
 
   const cached = await getCachedDefinition(cacheKey)
   if (cached) return cached

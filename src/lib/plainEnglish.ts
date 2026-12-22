@@ -457,7 +457,7 @@ const WORD_MAP: Record<string, string> = {
   foliage: 'leaves',
   vegetation: 'plants',
   stream: 'small river',
-  brook: 'small stream',
+  brook: 'small river',
   tempest: 'strong storm',
   gale: 'very strong wind',
   breeze: 'gentle wind',
@@ -1193,7 +1193,8 @@ export function toEasyEnglish(
     .replace(/\b(an) ([bcdfghjklmnpqrstvwxyz][a-z]*)/gi, (_, an, w) =>
       /^(hour|honest|heir|honor)/i.test(w) ? `${an} ${w}` : `${an === 'An' ? 'A' : 'a'} ${w}`,
     )
-    // Remove accidental duplicate adjacent phrases like "quiet sadness or sadness"
+    // Remove accidental duplicate adjacent words/phrases (e.g. "small small river", "very very big")
+    .replace(/\b([a-z]+)\s+\1\b/gi, '$1')
     .replace(/\b(short|long) time length of time\b/gi, '$1 time')
     .replace(/\bshake,\s*shake slightly,\s*or shake\b/gi, 'shake slightly')
     .replace(/\b(\w+)\s+or\s+(\w+)\s+\1\b/gi, '$2 $1')
